@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
 import type { Session, User } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 export type SignUpResult = {
   needsEmailConfirmation: boolean;
@@ -110,8 +111,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const resetPassword = async (email: string) => {
+    // On web the custom scheme homeshare:// is not navigable — use the actual origin.
+    const redirectTo =
+      Platform.OS === 'web'
+        ? `${window.location.origin}/reset-password-confirm`
+        : 'homeshare:///reset-password-confirm';
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: 'homeshare:///reset-password-confirm',
+      redirectTo,
     });
     if (error) throw error;
   };
