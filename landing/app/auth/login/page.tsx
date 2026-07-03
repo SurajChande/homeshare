@@ -81,7 +81,7 @@ function LoginForm() {
                   Password
                 </label>
                 <Link
-                  href="#"
+                  href="/auth/forgot-password"
                   className="text-xs text-indigo-600 hover:underline font-medium"
                 >
                   Forgot password?
