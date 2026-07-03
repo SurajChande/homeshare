@@ -4,7 +4,7 @@ import { getAuthErrorMessage } from '@/lib/auth-errors';
 import { supabase } from '@/lib/supabase';
 import { theme } from '@/lib/theme';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     Alert,
     KeyboardAvoidingView,
@@ -18,14 +18,40 @@ import {
 export default function ResetPasswordConfirmScreen() {
   const params = useLocalSearchParams<{ token_hash?: string; type?: string }>();
   const router = useRouter();
-  const { clearRecoveryMode } = useAuth();
+  const { clearRecoveryMode, isRecoveryMode } = useAuth();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [verified, setVerified] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [webError, setWebError] = useState(false);
+  const nativeVerifyAttempted = useRef(false);
 
+  // Web: Supabase auto-detects the recovery token from the URL via detectSessionInUrl.
+  // Watch isRecoveryMode — when it becomes true the session is already set up.
   useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    if (isRecoveryMode) {
+      setVerified(true);
+    }
+  }, [isRecoveryMode]);
+
+  // Web: if recovery mode never fires after 6 s the link is invalid/expired.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const timer = setTimeout(() => {
+      if (!isRecoveryMode) setWebError(true);
+    }, 6000);
+    return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Native: manually verify OTP from the deep-link token_hash param.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    if (nativeVerifyAttempted.current) return;
+    nativeVerifyAttempted.current = true;
+
     if (!params.token_hash || params.type !== 'recovery') {
       Alert.alert(
         'Invalid link',
@@ -90,6 +116,22 @@ export default function ResetPasswordConfirmScreen() {
           <Text style={styles.successText}>✓ Password reset successful!</Text>
           <Text style={styles.successSubtext}>
             Redirecting you to login...
+          </Text>
+        </View>
+      </KeyboardAvoidingView>
+    );
+  }
+
+  // Web-only: show error if recovery event never arrived
+  if (Platform.OS === 'web' && webError && !verified) {
+    return (
+      <KeyboardAvoidingView style={styles.container}>
+        <View style={styles.successBox}>
+          <Text style={[styles.successText, { color: '#991b1b' }]}>
+            Link invalid or expired
+          </Text>
+          <Text style={styles.successSubtext}>
+            This reset link has expired or already been used. Please request a new one.
           </Text>
         </View>
       </KeyboardAvoidingView>
