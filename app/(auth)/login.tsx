@@ -29,8 +29,8 @@ import Animated, {
 } from 'react-native-reanimated';
 
 // ─── Video source ────────────────────────────────────────────────────────────
-// To use a local file instead: require('@/assets/videos/login-bg.mp4')
-const LOGIN_VIDEO_SOURCE = require('@/assets/videos/login-bg.mp4');
+const LOGIN_VIDEO_SOURCE =
+  'https://pub-591bd83f0a5e4a07ac87c789c87109fe.r2.dev/login-bg.mp4';
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
