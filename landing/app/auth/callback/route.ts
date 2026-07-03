@@ -6,7 +6,10 @@ import type { NextRequest } from "next/server";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/dashboard";
+  const type = searchParams.get("type");
+  // For password recovery, default to the reset-password page
+  const defaultNext = type === "recovery" ? "/auth/reset-password" : "/dashboard";
+  const next = searchParams.get("next") ?? defaultNext;
 
   if (code) {
     const cookieStore = await cookies();
