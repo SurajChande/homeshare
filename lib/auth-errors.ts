@@ -23,5 +23,42 @@ export function getAuthErrorMessage(error: unknown): string {
     return 'An account with this email already exists. Try logging in instead.';
   }
 
+  // OTP / phone errors
+  if (lower.includes('token has expired') || lower.includes('otp expired')) {
+    return 'This code has expired. Tap "Resend code" to get a new one.';
+  }
+
+  if (
+    lower.includes('invalid otp') ||
+    lower.includes('invalid token') ||
+    lower.includes('token is invalid') ||
+    lower.includes('otp is invalid')
+  ) {
+    return 'Incorrect code. Double-check the SMS and try again.';
+  }
+
+  if (
+    lower.includes('phone') &&
+    (lower.includes('invalid') || lower.includes('not supported'))
+  ) {
+    return 'Invalid phone number. Include your country code, e.g. +14155552671.';
+  }
+
+  if (
+    lower.includes('sms') ||
+    lower.includes('provider error') ||
+    lower.includes('could not send')
+  ) {
+    return 'Could not send SMS. Check your phone number is correct and try again.';
+  }
+
+  if (
+    lower.includes('rate limit') ||
+    lower.includes('too many requests') ||
+    lower.includes('for security purposes')
+  ) {
+    return 'Too many attempts. Please wait a moment before trying again.';
+  }
+
   return msg;
 }
