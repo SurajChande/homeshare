@@ -38,7 +38,7 @@ export function SearchBar({
   const handleFocus = () => {
     setFocused(true);
     Animated.parallel([
-      Animated.spring(scale, { toValue: 1.02, useNativeDriver: true, friction: 8 }),
+      Animated.spring(scale, { toValue: 1.02, useNativeDriver: false, friction: 8 }),
       Animated.timing(borderColorAnim, { toValue: 1, duration: 200, useNativeDriver: false }),
     ]).start();
     onFocus?.();
@@ -47,7 +47,7 @@ export function SearchBar({
   const handleBlur = () => {
     setFocused(false);
     Animated.parallel([
-      Animated.spring(scale, { toValue: 1, useNativeDriver: true, friction: 8 }),
+      Animated.spring(scale, { toValue: 1, useNativeDriver: false, friction: 8 }),
       Animated.timing(borderColorAnim, { toValue: 0, duration: 200, useNativeDriver: false }),
     ]).start();
     onBlur?.();
