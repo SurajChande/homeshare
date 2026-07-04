@@ -172,6 +172,21 @@ function AuthButtons({ opacity, translateY }: AnimProps) {
         <Text style={styles.btnEmailText}>Continue with Email</Text>
       </Pressable>
 
+      {/* Phone */}
+      <Pressable
+        onPress={() =>
+          router.push({ pathname: '/(auth)/email-login', params: { tab: 'phone' } })
+        }
+        style={({ pressed }) =>
+          StyleSheet.flatten([styles.btn, styles.btnEmail, pressed && styles.btnEmailPressed])
+        }
+        accessibilityRole="button"
+        accessibilityLabel="Continue with Phone"
+      >
+        <Ionicons name="call-outline" size={19} color="rgba(255,255,255,0.9)" />
+        <Text style={styles.btnEmailText}>Continue with Phone</Text>
+      </Pressable>
+
       {/* Legal */}
       <Text style={styles.terms}>
         By continuing, you agree to our{' '}

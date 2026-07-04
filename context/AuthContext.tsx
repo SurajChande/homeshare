@@ -23,6 +23,14 @@ interface AuthContextValue {
   refreshProfile: () => Promise<void>;
   clearRecoveryMode: () => void;
   markRecoveryMode: () => void;
+  /** Send an SMS OTP to the given E.164 phone number via Supabase → Twilio. */
+  sendPhoneOtp: (phone: string) => Promise<void>;
+  /**
+   * Verify the SMS OTP and sign the user in.
+   * Pass `displayName` on first-time phone sign-ups so the profile is created
+   * with the correct name.
+   */
+  verifyPhoneOtp: (phone: string, token: string, displayName?: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -130,6 +138,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (session?.user) await loadProfile(session.user);
   };
 
+  const sendPhoneOtp = async (phone: string) => {
+    const { error } = await supabase.auth.signInWithOtp({ phone });
+    if (error) throw error;
+  };
+
+  const verifyPhoneOtp = async (
+    phone: string,
+    token: string,
+    displayName?: string
+  ) => {
+    const { data, error } = await supabase.auth.verifyOtp({
+      phone,
+      token,
+      type: 'sms',
+    });
+    if (error) throw error;
+    if (!data.session) throw new Error('No session returned after OTP verification.');
+
+    // For phone sign-ups that provide a display name, persist it in user metadata
+    // before loading the profile so ensureProfile() creates the row with the
+    // correct name rather than defaulting to 'User'.
+    if (displayName) {
+      try {
+        await supabase.auth.updateUser({ data: { display_name: displayName } });
+      } catch {
+        // Non-critical — the user can update their name in profile settings.
+      }
+    }
+
+    // Re-fetch the session so applySession receives the latest user metadata.
+    const { data: fresh } = await supabase.auth.getSession();
+    await applySession(fresh.session ?? data.session);
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -146,6 +188,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         refreshProfile,
         clearRecoveryMode,
         markRecoveryMode,
+        sendPhoneOtp,
+        verifyPhoneOtp,
       }}
     >
       {children}
