@@ -6,17 +6,17 @@
  * once you have dropped your video file into assets/videos/.
  */
 
-import { useCallback, useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   Platform,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   View,
   Alert,
 } from 'react-native';
-import { useRouter, useFocusEffect } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { Ionicons } from '@expo/vector-icons';
@@ -40,15 +40,6 @@ function LoginBackgroundVideo() {
     p.muted = true;
     p.play();
   });
-
-  useFocusEffect(
-    useCallback(() => {
-      player.play();
-      return () => {
-        player.pause();
-      };
-    }, [player])
-  );
 
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">

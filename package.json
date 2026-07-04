@@ -75,5 +75,8 @@
       "html"
     ]
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "expo-modules-autolinking": "56.0.18"
+  }
 }
