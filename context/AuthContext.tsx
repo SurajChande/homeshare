@@ -22,6 +22,7 @@ interface AuthContextValue {
   resetPassword: (email: string) => Promise<void>;
   refreshProfile: () => Promise<void>;
   clearRecoveryMode: () => void;
+  markRecoveryMode: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -123,6 +124,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const clearRecoveryMode = () => setIsRecoveryMode(false);
+  const markRecoveryMode = () => setIsRecoveryMode(true);
 
   const refreshProfile = async () => {
     if (session?.user) await loadProfile(session.user);
@@ -143,6 +145,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         resetPassword,
         refreshProfile,
         clearRecoveryMode,
+        markRecoveryMode,
       }}
     >
       {children}

@@ -18,7 +18,7 @@ import {
 export default function ResetPasswordConfirmScreen() {
   const params = useLocalSearchParams<{ token_hash?: string; type?: string }>();
   const router = useRouter();
-  const { clearRecoveryMode, isRecoveryMode } = useAuth();
+  const { clearRecoveryMode, markRecoveryMode } = useAuth();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -26,21 +26,50 @@ export default function ResetPasswordConfirmScreen() {
   const [success, setSuccess] = useState(false);
   const [webError, setWebError] = useState(false);
   const nativeVerifyAttempted = useRef(false);
+  // Ref so the timeout callback can read the latest verified state without stale closure.
+  const verifiedRef = useRef(false);
 
-  // Web: Supabase auto-detects the recovery token from the URL via detectSessionInUrl.
-  // Watch isRecoveryMode — when it becomes true the session is already set up.
+  const markVerified = () => {
+    verifiedRef.current = true;
+    setVerified(true);
+    markRecoveryMode();
+  };
+
+  // Web: immediately check for an existing recovery session established by Supabase's
+  // detectSessionInUrl — this handles cases where SIGNED_IN fires instead of PASSWORD_RECOVERY.
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    if (isRecoveryMode) {
-      setVerified(true);
-    }
-  }, [isRecoveryMode]);
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) markVerified();
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Web: if recovery mode never fires after 6 s the link is invalid/expired.
+  // Web: listen for auth state changes — accept either PASSWORD_RECOVERY or SIGNED_IN with
+  // a valid session so we are not exclusively dependent on PASSWORD_RECOVERY.
   useEffect(() => {
     if (Platform.OS !== 'web') return;
-    const timer = setTimeout(() => {
-      if (!isRecoveryMode) setWebError(true);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' || (event === 'SIGNED_IN' && session)) {
+        markVerified();
+      }
+    });
+    return () => subscription.unsubscribe();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Web: improved timeout — only show the error if a session still cannot be established
+  // after 6 s, so we never falsely reject a valid recovery link.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const timer = setTimeout(async () => {
+      if (verifiedRef.current) return;
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        setWebError(true);
+      } else {
+        markVerified();
+      }
     }, 6000);
     return () => clearTimeout(timer);
   // eslint-disable-next-line react-hooks/exhaustive-deps
