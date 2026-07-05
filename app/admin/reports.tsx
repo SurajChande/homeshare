@@ -6,7 +6,8 @@ import {
   getListingsByCategory,
   type AdminStats,
 } from '@/lib/api/admin';
-import { BOOKING_STATUS_LABEL, CATEGORY_LABEL } from '@/lib/constants';
+import { BOOKING_STATUS_LABEL } from '@/lib/constants';
+import { getCategoryName } from '@/lib/marketplace-categories';
 import { formatCents } from '@/lib/utils';
 import { useTheme } from '@/lib/useTheme';
 import { SectionHeader } from '@/components/SectionHeader';
@@ -115,7 +116,7 @@ export default function AdminReportsScreen() {
             <BarChart
               data={categoryCounts}
               total={totalListings}
-              labelMap={CATEGORY_LABEL as Record<string, string>}
+              labelMap={Object.fromEntries(Object.keys(categoryCounts).map((k) => [k, getCategoryName(k)]))}
               barColor={colors.accent}
               colors={colors}
               radius={radius}

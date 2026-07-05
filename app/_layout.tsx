@@ -4,9 +4,11 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import 'react-native-reanimated';
+import { QueryClientProvider } from '@tanstack/react-query';
 
 import { StripeRoot } from '@/components/StripeRoot';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { queryClient } from '@/lib/queryClient';
 import { theme } from '@/lib/theme';
 
 export { ErrorBoundary } from 'expo-router';
@@ -54,6 +56,7 @@ function AuthGate() {
       <Stack.Screen name="booking" options={{ headerShown: true, title: 'Booking' }} />
       <Stack.Screen name="chat" options={{ headerShown: true, title: 'Chat' }} />
       <Stack.Screen name="admin" options={{ headerShown: false }} />
+      <Stack.Screen name="marketplace" options={{ headerShown: false }} />
     </Stack>
   );
 }
@@ -74,10 +77,12 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <StripeRoot>
-      <AuthProvider>
-        <AuthGate />
-      </AuthProvider>
-    </StripeRoot>
+    <QueryClientProvider client={queryClient}>
+      <StripeRoot>
+        <AuthProvider>
+          <AuthGate />
+        </AuthProvider>
+      </StripeRoot>
+    </QueryClientProvider>
   );
 }

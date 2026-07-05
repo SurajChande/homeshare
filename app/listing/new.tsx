@@ -13,6 +13,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { Button } from '@/components/Button';
+import { CategorySelector } from '@/components/CategorySelector';
 import { SectionHeader } from '@/components/SectionHeader';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -21,9 +22,9 @@ import {
   updateListing,
   uploadListingImage,
 } from '@/lib/api/listings';
-import { LISTING_CATEGORIES } from '@/lib/constants';
+import { MARKETPLACE_CATEGORIES } from '@/lib/marketplace-categories';
+import type { MarketplaceCategory } from '@/lib/types';
 import { useTheme } from '@/lib/useTheme';
-import type { ListingCategory } from '@/lib/types';
 import { parsePriceToCents } from '@/lib/utils';
 
 export default function NewListingScreen() {
@@ -35,13 +36,14 @@ export default function NewListingScreen() {
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<ListingCategory>('other');
+  const [category, setCategory] = useState<MarketplaceCategory>(MARKETPLACE_CATEGORIES[MARKETPLACE_CATEGORIES.length - 1]);
   const [dailyPrice, setDailyPrice] = useState('');
   const [deposit, setDeposit] = useState('');
   const [city, setCity] = useState('');
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [existingPaths, setExistingPaths] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [categoryError, setCategoryError] = useState('');
 
   useEffect(() => {
     if (!id) return;
@@ -49,7 +51,12 @@ export default function NewListingScreen() {
       if (!listing) return;
       setTitle(listing.title);
       setDescription(listing.description);
-      setCategory(listing.category);
+      // Find matching category by name or id
+      const found =
+        MARKETPLACE_CATEGORIES.find((c) => c.name === listing.category) ??
+        MARKETPLACE_CATEGORIES.find((c) => c.id === listing.category) ??
+        MARKETPLACE_CATEGORIES[MARKETPLACE_CATEGORIES.length - 1];
+      setCategory(found);
       setDailyPrice((listing.daily_price_cents / 100).toString());
       setDeposit((listing.deposit_cents / 100).toString());
       setCity(listing.city);
@@ -70,10 +77,20 @@ export default function NewListingScreen() {
   const save = async () => {
     if (!user) return;
     const dailyPriceCents = parsePriceToCents(dailyPrice);
+
+    let valid = true;
     if (!title.trim() || dailyPriceCents <= 0) {
       Alert.alert('Missing fields', 'Title and daily price are required.');
-      return;
+      valid = false;
     }
+    if (!category) {
+      setCategoryError('Please select a category.');
+      valid = false;
+    } else {
+      setCategoryError('');
+    }
+    if (!valid) return;
+
     setLoading(true);
     try {
       const depositCents = parsePriceToCents(deposit) || 0;
@@ -86,7 +103,7 @@ export default function NewListingScreen() {
         await updateListing(id, {
           title: title.trim(),
           description: description.trim(),
-          category,
+          category: category.name,
           daily_price_cents: dailyPriceCents,
           deposit_cents: depositCents,
           city: city.trim(),
@@ -97,7 +114,7 @@ export default function NewListingScreen() {
           owner_id: user.id,
           title: title.trim(),
           description: description.trim(),
-          category,
+          category: category.name,
           daily_price_cents: dailyPriceCents,
           deposit_cents: depositCents,
           city: city.trim() || (user.email?.split('@')[0] ?? ''),
@@ -174,39 +191,23 @@ export default function NewListingScreen() {
       </View>
 
       {/* Category */}
-      <SectionHeader title="Category" style={styles.sectionTitle} />
-      <View style={[sectionCardStyle, styles.categoriesWrap]}>
-        {LISTING_CATEGORIES.map((c) => (
-          <Pressable
-            key={c.value}
-            onPress={() => setCategory(c.value)}
-            style={({ pressed }) => [
-              styles.chip,
-              {
-                backgroundColor: category === c.value ? colors.primary : colors.background,
-                borderColor: category === c.value ? colors.primary : colors.border,
-                borderRadius: radius.xs,
-                opacity: pressed ? 0.75 : 1,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.chipText,
-                { color: category === c.value ? '#FFFFFF' : colors.textSecondary },
-              ]}
-            >
-              {c.label}
-            </Text>
-          </Pressable>
-        ))}
+      <SectionHeader title="Category *" style={styles.sectionTitle} />
+      <View style={sectionCardStyle}>
+        <CategorySelector
+          value={category.name}
+          onChange={(cat) => {
+            setCategory(cat);
+            setCategoryError('');
+          }}
+          error={categoryError}
+        />
       </View>
 
       {/* Pricing */}
       <SectionHeader title="Pricing" style={styles.sectionTitle} />
       <View style={sectionCardStyle}>
         <View>
-          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Daily price ($) *</Text>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Daily price (₹) *</Text>
           <TextInput
             style={inputStyle}
             placeholder="0.00"
@@ -217,7 +218,7 @@ export default function NewListingScreen() {
           />
         </View>
         <View>
-          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Security deposit ($, optional)</Text>
+          <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Security deposit (₹, optional)</Text>
           <TextInput
             style={inputStyle}
             placeholder="0.00"
@@ -310,20 +311,6 @@ const styles = StyleSheet.create({
     minHeight: 110,
     textAlignVertical: 'top',
     paddingTop: 13,
-  },
-  categoriesWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderWidth: 1.5,
-  },
-  chipText: {
-    fontSize: 14,
-    fontWeight: '600',
   },
   photoBtn: {
     flexDirection: 'row',

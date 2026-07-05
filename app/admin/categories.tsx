@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { getListingsByCategory } from '@/lib/api/admin';
-import { LISTING_CATEGORIES } from '@/lib/constants';
+import { MARKETPLACE_CATEGORIES } from '@/lib/marketplace-categories';
 import { useTheme } from '@/lib/useTheme';
 import { SectionHeader } from '@/components/SectionHeader';
 
@@ -59,15 +59,15 @@ export default function AdminCategoriesScreen() {
               Share
             </Text>
           </View>
-          {LISTING_CATEGORIES.map((cat) => {
-            const count = counts[cat.value] ?? 0;
+          {MARKETPLACE_CATEGORIES.map((cat) => {
+            const count = counts[cat.name] ?? counts[cat.id] ?? 0;
             const pct = total > 0 ? Math.round((count / total) * 100) : 0;
             return (
               <View
-                key={cat.value}
+                key={cat.id}
                 style={[styles.tableRow, { borderBottomColor: colors.border }]}
               >
-                <Text style={[styles.cell, { color: colors.text, flex: 2 }]}>{cat.label}</Text>
+                <Text style={[styles.cell, { color: colors.text, flex: 2 }]}>{cat.name}</Text>
                 <Text
                   style={[
                     styles.cell,
@@ -120,9 +120,9 @@ export default function AdminCategoriesScreen() {
           </Text>
         </View>
         <Text style={[styles.infoText, { color: colors.text }]}>
-          Categories are stored as a PostgreSQL enum type. To add a new category:{'\n'}
-          1. Add a migration to ALTER TYPE listing_category ADD VALUE 'newvalue'{'\n'}
-          2. Add the label to CATEGORY_LABEL and LISTING_CATEGORIES in lib/constants.ts
+          Categories are stored as text in the database. To add a new category:{'\n'}
+          1. Add the category to MARKETPLACE_CATEGORIES in lib/marketplace-categories.ts{'\n'}
+          2. No database migration needed — categories are free-form text values
         </Text>
       </View>
     </ScrollView>
