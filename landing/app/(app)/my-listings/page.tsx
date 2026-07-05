@@ -1,13 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { getPublicImageUrl } from "@/lib/supabase/client";
-import {
-  CATEGORY_ICONS,
-  CATEGORY_LABELS,
-  formatCents,
-  type Listing,
-} from "@/lib/types";
+import { getCategoryDisplay, formatCents, type Listing } from "@/lib/types";
 import Link from "next/link";
-import { Package, Plus, Eye, EyeOff } from "lucide-react";
+import { Package, Eye, MapPin } from "lucide-react";
 import ToggleActive from "./ToggleActive";
 
 export default async function MyListingsPage() {
@@ -30,16 +25,12 @@ export default async function MyListingsPage() {
     <div>
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-extrabold text-slate-900 mb-1">My Listings</h1>
+          <h1 className="text-2xl font-extrabold text-slate-900 mb-0.5">My Listings</h1>
           <p className="text-slate-500 text-sm">
             {active.length} active · {inactive.length} paused
           </p>
         </div>
-        {/* 
-          Creating a listing requires image upload which is mobile-first (expo-file-system).
-          Link to the mobile app or show a simplified form here.
-        */}
-        <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 text-sm font-medium rounded-2xl">
+        <div className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 text-sm font-medium rounded-xl">
           <Package className="w-4 h-4" />
           New listings via mobile app
         </div>
@@ -54,23 +45,20 @@ export default async function MyListingsPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-8">
           {items.map((listing) => {
             const imgUrl = listing.image_paths?.[0]
               ? getPublicImageUrl(listing.image_paths[0])
               : null;
+            const cat = getCategoryDisplay(listing.category);
 
             return (
               <div
                 key={listing.id}
-                className={`bg-white rounded-3xl border overflow-hidden transition-all ${
-                  listing.is_active
-                    ? "border-slate-100"
-                    : "border-slate-200 opacity-70"
-                }`}
+                className={`group ${!listing.is_active ? "opacity-60" : ""}`}
               >
-                {/* Image */}
-                <div className="relative h-44 bg-gradient-to-br from-slate-100 to-slate-200">
+                {/* Square image */}
+                <div className="relative aspect-square rounded-2xl overflow-hidden bg-slate-100 mb-3">
                   {imgUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -79,41 +67,55 @@ export default async function MyListingsPage() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-5xl">
-                      {CATEGORY_ICONS[listing.category]}
+                    <div className="w-full h-full flex items-center justify-center text-4xl bg-gradient-to-br from-slate-100 to-slate-200">
+                      {cat.icon}
                     </div>
                   )}
+
+                  {/* Category pill */}
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-white/90 backdrop-blur-sm rounded-full text-[10px] font-semibold text-slate-700">
+                    {cat.icon} {cat.name}
+                  </span>
+
+                  {/* Paused overlay */}
                   {!listing.is_active && (
-                    <div className="absolute inset-0 bg-white/60 flex items-center justify-center">
-                      <span className="text-xs font-semibold text-slate-600 bg-white px-3 py-1.5 rounded-full border border-slate-200">
+                    <div className="absolute inset-0 bg-white/50 flex items-center justify-center">
+                      <span className="text-xs font-semibold text-slate-600 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm">
                         Paused
                       </span>
                     </div>
                   )}
                 </div>
 
-                <div className="p-4">
-                  <p className="text-xs text-indigo-600 font-semibold mb-1">
-                    {CATEGORY_LABELS[listing.category]}
-                  </p>
-                  <h3 className="font-bold text-slate-900 text-sm leading-tight mb-1 truncate">
+                {/* Info */}
+                <div className="space-y-0.5 px-0.5 mb-2.5">
+                  <h3 className="font-semibold text-slate-900 text-sm leading-snug line-clamp-1">
                     {listing.title}
                   </h3>
-                  <p className="text-sm font-bold text-indigo-700 mb-4">
-                    {formatCents(listing.daily_price_cents)}
-                    <span className="text-xs font-normal text-slate-400">/day</span>
+                  {listing.city && (
+                    <p className="text-xs text-slate-500 flex items-center gap-1">
+                      <MapPin className="w-3 h-3 shrink-0" />
+                      {listing.city}
+                    </p>
+                  )}
+                  <p className="text-sm">
+                    <span className="font-semibold text-slate-900">
+                      {formatCents(listing.daily_price_cents)}
+                    </span>
+                    <span className="text-slate-500 font-normal"> / day</span>
                   </p>
+                </div>
 
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/listings/${listing.id}`}
-                      className="flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-slate-100 rounded-xl transition-colors"
-                    >
-                      <Eye className="w-3 h-3" />
-                      View
-                    </Link>
-                    <ToggleActive listingId={listing.id} isActive={listing.is_active} />
-                  </div>
+                {/* Actions */}
+                <div className="flex gap-2">
+                  <Link
+                    href={`/listings/${listing.id}`}
+                    className="flex-1 flex items-center justify-center gap-1 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                  >
+                    <Eye className="w-3 h-3" />
+                    View
+                  </Link>
+                  <ToggleActive listingId={listing.id} isActive={listing.is_active} />
                 </div>
               </div>
             );
