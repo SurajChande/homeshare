@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { LISTING_CATEGORIES } from '@/lib/constants';
-import type { ListingCategory, ListingFilters } from '@/lib/types';
+import { MARKETPLACE_CATEGORIES } from '@/lib/marketplace-categories';
+import type { ListingFilters } from '@/lib/types';
 import { useTheme } from '@/lib/useTheme';
 import { SearchBar } from '@/components/SearchBar';
 import { PillButton } from '@/components/PillButton';
@@ -18,7 +18,7 @@ export function SearchFilters({ filters, onChange }: Props) {
       <SearchBar
         value={filters.search ?? ''}
         onChangeText={(search) => onChange({ ...filters, search })}
-        placeholder="Search spaces, tools, parking…"
+        placeholder="Search listings…"
         style={styles.searchBar}
       />
       <ScrollView
@@ -32,15 +32,15 @@ export function SearchFilters({ filters, onChange }: Props) {
           active={!filters.category}
           onPress={() => onChange({ ...filters, category: null })}
         />
-        {LISTING_CATEGORIES.map((c) => (
+        {MARKETPLACE_CATEGORIES.map((c) => (
           <PillButton
-            key={c.value}
-            label={c.label}
-            active={filters.category === c.value}
+            key={c.id}
+            label={c.name}
+            active={filters.category === c.name}
             onPress={() =>
               onChange({
                 ...filters,
-                category: filters.category === c.value ? null : (c.value as ListingCategory),
+                category: filters.category === c.name ? null : c.name,
               })
             }
           />

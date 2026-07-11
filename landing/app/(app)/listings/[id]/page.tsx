@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getPublicImageUrl } from "@/lib/supabase/client";
-import { CATEGORY_ICONS, CATEGORY_LABELS, formatCents, type Listing } from "@/lib/types";
+import { getCategoryDisplay, formatCents, type Listing } from "@/lib/types";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MapPin, User, ChevronLeft, CalendarDays } from "lucide-react";
@@ -27,6 +27,7 @@ export default async function ListingDetailPage({ params }: Props) {
   const item = listing as Listing;
   const isOwner = user?.id === item.owner_id;
   const images = item.image_paths ?? [];
+  const cat = getCategoryDisplay(item.category);
 
   return (
     <div className="max-w-5xl mx-auto">
@@ -53,7 +54,7 @@ export default async function ListingDetailPage({ params }: Props) {
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-7xl">
-                  {CATEGORY_ICONS[item.category]}
+                  {cat.icon}
                 </div>
               )}
             </div>
@@ -76,8 +77,8 @@ export default async function ListingDetailPage({ params }: Props) {
           {/* Category badge */}
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-semibold rounded-full">
-              <span>{CATEGORY_ICONS[item.category]}</span>
-              {CATEGORY_LABELS[item.category]}
+              <span>{cat.icon}</span>
+              {cat.name}
             </span>
           </div>
 

@@ -1,11 +1,4 @@
 // Shared types — mirrors /lib/types.ts from the Expo app
-export type ListingCategory =
-  | "tools"
-  | "kitchen"
-  | "electronics"
-  | "furniture"
-  | "outdoor"
-  | "other";
 
 export type BookingStatus =
   | "pending"
@@ -30,7 +23,7 @@ export interface Listing {
   owner_id: string;
   title: string;
   description: string;
-  category: ListingCategory;
+  category: string;
   daily_price_cents: number;
   deposit_cents: number;
   city: string;
@@ -75,27 +68,51 @@ export interface ConversationPreview {
 
 export interface ListingFilters {
   search?: string;
-  category?: ListingCategory | null;
+  category?: string | null;
   city?: string;
 }
 
-export const CATEGORY_LABELS: Record<ListingCategory, string> = {
-  tools: "Tools",
-  kitchen: "Kitchen",
-  electronics: "Electronics",
-  furniture: "Furniture",
-  outdoor: "Outdoor",
-  other: "Other",
-};
+export interface MarketplaceCategory {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
+}
 
-export const CATEGORY_ICONS: Record<ListingCategory, string> = {
-  tools: "🔧",
-  kitchen: "🍳",
-  electronics: "📱",
-  furniture: "🪑",
-  outdoor: "🏕️",
-  other: "📦",
-};
+export const MARKETPLACE_CATEGORIES: MarketplaceCategory[] = [
+  { id: "furniture",             name: "Furniture",               icon: "🛋️",  color: "#5E81F4" },
+  { id: "electronics",           name: "Electronics",             icon: "📺",  color: "#F4A261" },
+  { id: "home-appliances",       name: "Home Appliances",         icon: "🏠",  color: "#2EC4B6" },
+  { id: "home-decor",            name: "Home Décor",              icon: "🎨",  color: "#E76F51" },
+  { id: "kitchen-dining",        name: "Kitchen & Dining",        icon: "🍳",  color: "#E9C46A" },
+  { id: "clothing-accessories",  name: "Clothing & Accessories",  icon: "👕",  color: "#F72585" },
+  { id: "books-stationery",      name: "Books & Stationery",      icon: "📚",  color: "#7B2D8B" },
+  { id: "baby-kids",             name: "Baby & Kids",             icon: "🧸",  color: "#FF6B8A" },
+  { id: "sports-fitness",        name: "Sports & Fitness",        icon: "🏋️", color: "#22C55E" },
+  { id: "musical-instruments",   name: "Musical Instruments",     icon: "🎸",  color: "#8B5CF6" },
+  { id: "pets",                  name: "Pets",                    icon: "🐾",  color: "#F97316" },
+  { id: "gardening",             name: "Gardening",               icon: "🌿",  color: "#15803D" },
+  { id: "tools-diy",             name: "Tools & DIY",             icon: "🔧",  color: "#B45309" },
+  { id: "vehicles-accessories",  name: "Vehicles & Accessories",  icon: "🚗",  color: "#64748B" },
+  { id: "mobile-phones-tablets", name: "Mobile Phones & Tablets", icon: "📱",  color: "#0EA5E9" },
+  { id: "computers-accessories", name: "Computers & Accessories", icon: "💻",  color: "#6366F1" },
+  { id: "services",              name: "Services",                icon: "💼",  color: "#0891B2" },
+  { id: "free-items",            name: "Free Items",              icon: "🎁",  color: "#16A34A" },
+  { id: "lost-found",            name: "Lost & Found",            icon: "🔍",  color: "#DC2626" },
+  { id: "others",                name: "Others",                  icon: "📦",  color: "#78716C" },
+];
+
+export function getCategoryDisplay(stored: string): MarketplaceCategory {
+  return (
+    MARKETPLACE_CATEGORIES.find(
+      (c) => c.name.toLowerCase() === stored.toLowerCase()
+    ) ??
+    MARKETPLACE_CATEGORIES.find(
+      (c) => c.id === stored
+    ) ??
+    MARKETPLACE_CATEGORIES[MARKETPLACE_CATEGORIES.length - 1]
+  );
+}
 
 export const STATUS_LABELS: Record<BookingStatus, string> = {
   pending: "Pending",

@@ -16,7 +16,7 @@ import {
   type AdminListingRow,
 } from '@/lib/api/admin';
 import { listingImageUrl } from '@/lib/api/listings';
-import { CATEGORY_LABEL } from '@/lib/constants';
+import { getCategoryName } from '@/lib/marketplace-categories';
 import { formatCents } from '@/lib/utils';
 import { useTheme } from '@/lib/useTheme';
 import { SearchBar } from '@/components/SearchBar';
@@ -144,7 +144,7 @@ export default function AdminListingsScreen() {
                   {!item.is_active && <Badge label="Inactive" variant="neutral" size="sm" />}
                 </View>
                 <Text style={[styles.meta, { color: colors.textSecondary }]}>
-                  {CATEGORY_LABEL[item.category]} · {item.city}
+                  {getCategoryName(item.category)} · {item.city}
                 </Text>
                 <Text style={[styles.meta, { color: colors.textSecondary }]}>
                   {item.profiles?.display_name ?? 'Unknown'}

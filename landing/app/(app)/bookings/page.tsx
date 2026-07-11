@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { getPublicImageUrl } from "@/lib/supabase/client";
 import {
-  CATEGORY_ICONS,
   formatCents,
   STATUS_COLORS,
   STATUS_LABELS,

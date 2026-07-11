@@ -4,29 +4,36 @@ import {
   Image,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { format } from 'date-fns';
 import { Button } from '@/components/Button';
 import { Badge } from '@/components/Badge';
 import { Avatar } from '@/components/Avatar';
 import { DateRangePicker } from '@/components/DateRangePicker';
+import { FavoriteButton } from '@/components/FavoriteButton';
+import { WatchlistButton } from '@/components/WatchlistButton';
 import { Skeleton } from '@/components/LoadingSkeleton';
 import { useAuth } from '@/context/AuthContext';
 import { createBooking } from '@/lib/api/bookings';
 import { fetchListingById, listingImageUrl } from '@/lib/api/listings';
-import { CATEGORY_LABEL } from '@/lib/constants';
+import { resolveCategory } from '@/lib/marketplace-categories';
 import type { Listing } from '@/lib/types';
 import { computeTotalCents, formatCents, toDateString } from '@/lib/utils';
 import { useTheme } from '@/lib/useTheme';
+
+type IoniconName = keyof typeof Ionicons.glyphMap;
 
 export default function ListingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const router = useRouter();
+  const navigation = useNavigation();
   const { colors, radius, shadow, spacing } = useTheme();
   const [listing, setListing] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(false);
@@ -37,6 +44,29 @@ export default function ListingDetailScreen() {
   useEffect(() => {
     if (id) fetchListingById(id).then(setListing);
   }, [id]);
+
+  // Set header buttons once listing is loaded
+  useEffect(() => {
+    if (!listing) return;
+    navigation.setOptions({
+      headerRight: () => (
+        <View style={styles.headerActions}>
+          {user?.id !== listing.owner_id && (
+            <FavoriteButton listingId={listing.id} size={22} />
+          )}
+          <Pressable
+            onPress={handleShare}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Share listing"
+          >
+            <Ionicons name="share-outline" size={22} color={colors.primary} />
+          </Pressable>
+        </View>
+      ),
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listing, colors, user]);
 
   if (!listing) {
     return (
@@ -61,6 +91,19 @@ export default function ListingDetailScreen() {
     endDate
   );
   const isOwner = user?.id === listing.owner_id;
+  const category = resolveCategory(listing.category);
+  const postedDate = format(new Date(listing.created_at), 'MMM d, yyyy');
+
+  const handleShare = async () => {
+    try {
+      await Share.share({
+        title: listing.title,
+        message: `Check out "${listing.title}" on HomeShare — ${formatCents(listing.daily_price_cents)}/day`,
+      });
+    } catch {
+      // user cancelled or error — no-op
+    }
+  };
 
   const requestBooking = async () => {
     if (!user || isOwner) {
@@ -102,11 +145,15 @@ export default function ListingDetailScreen() {
       )}
 
       <View style={[styles.body, { paddingHorizontal: spacing.md }]}>
-        {/* Category + inactive badge */}
+        {/* Top row: category badge + inactive */}
         <View style={styles.topRow}>
-          <Text style={[styles.category, { color: colors.textSecondary }]}>
-            {CATEGORY_LABEL[listing.category]}
-          </Text>
+          <Pressable
+            onPress={() => router.push(`/marketplace/category/${category.id}`)}
+            style={[styles.catBadge, { backgroundColor: `${category.color}20` }]}
+          >
+            <Ionicons name={category.icon as IoniconName} size={13} color={category.color} />
+            <Text style={[styles.catBadgeText, { color: category.color }]}>{category.name}</Text>
+          </Pressable>
           {!listing.is_active && <Badge label="Inactive" variant="neutral" size="sm" />}
         </View>
 
@@ -128,13 +175,19 @@ export default function ListingDetailScreen() {
           )}
         </View>
 
-        {/* Location */}
-        {listing.city ? (
-          <View style={styles.locationRow}>
-            <Ionicons name="location-outline" size={15} color={colors.textSecondary} />
-            <Text style={[styles.city, { color: colors.textSecondary }]}>{listing.city}</Text>
+        {/* Meta row: location + date */}
+        <View style={styles.metaRow}>
+          {listing.city ? (
+            <View style={styles.metaItem}>
+              <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
+              <Text style={[styles.metaText, { color: colors.textSecondary }]}>{listing.city}</Text>
+            </View>
+          ) : null}
+          <View style={styles.metaItem}>
+            <Ionicons name="calendar-outline" size={14} color={colors.textSecondary} />
+            <Text style={[styles.metaText, { color: colors.textSecondary }]}>Posted {postedDate}</Text>
           </View>
-        ) : null}
+        </View>
 
         {/* Description */}
         {listing.description ? (
@@ -154,11 +207,24 @@ export default function ListingDetailScreen() {
             ]}
           >
             <Avatar name={listing.profiles.display_name} size={40} />
-            <View>
+            <View style={{ flex: 1 }}>
               <Text style={[styles.ownerLabel, { color: colors.textSecondary }]}>Listed by</Text>
               <Text style={[styles.ownerName, { color: colors.text }]}>
                 {listing.profiles.display_name}
               </Text>
+            </View>
+          </View>
+        )}
+
+        {/* Favorite + Watchlist actions for renters */}
+        {!isOwner && (
+          <View style={[styles.actionRow, { borderTopColor: colors.border, borderBottomColor: colors.border }]}>
+            <View style={[styles.favActionWrap, { backgroundColor: colors.surfaceSubtle, borderRadius: radius.sm }]}>
+              <FavoriteButton listingId={listing.id} size={20} />
+              <Text style={[styles.favActionLabel, { color: colors.textSecondary }]}>Favorite</Text>
+            </View>
+            <View style={styles.watchlistWrap}>
+              <WatchlistButton listingId={listing.id} />
             </View>
           </View>
         )}
@@ -192,6 +258,15 @@ export default function ListingDetailScreen() {
             <Button title="Request to rent" onPress={requestBooking} loading={loading} />
           </View>
         )}
+
+        {/* Owner actions */}
+        {isOwner && (
+          <Button
+            title="Edit listing"
+            variant="secondary"
+            onPress={() => router.push(`/listing/new?id=${listing.id}`)}
+          />
+        )}
       </View>
     </ScrollView>
   );
@@ -217,11 +292,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  category: {
-    fontSize: 11,
+  catBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  catBadgeText: {
+    fontSize: 12,
     fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 0.2,
   },
   title: {
     fontSize: 26,
@@ -253,13 +335,18 @@ const styles = StyleSheet.create({
   deposit: {
     fontSize: 14,
   },
-  locationRow: {
+  metaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+  },
+  metaItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: 4,
   },
-  city: {
-    fontSize: 14,
+  metaText: {
+    fontSize: 13,
     fontWeight: '500',
   },
   desc: {
@@ -280,6 +367,28 @@ const styles = StyleSheet.create({
   ownerName: {
     fontSize: 15,
     fontWeight: '700',
+  },
+  actionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  favActionWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  favActionLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  watchlistWrap: {
+    flex: 1,
   },
   bookingBox: {
     marginTop: 8,
@@ -306,5 +415,11 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '800',
     letterSpacing: -0.3,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginRight: 4,
   },
 });

@@ -1,11 +1,3 @@
-export type ListingCategory =
-  | 'tools'
-  | 'kitchen'
-  | 'electronics'
-  | 'furniture'
-  | 'outdoor'
-  | 'other';
-
 export type BookingStatus =
   | 'pending'
   | 'approved'
@@ -29,7 +21,7 @@ export interface Listing {
   owner_id: string;
   title: string;
   description: string;
-  category: ListingCategory;
+  category: string;
   daily_price_cents: number;
   deposit_cents: number;
   city: string;
@@ -66,7 +58,7 @@ export interface Message {
 
 export interface ListingFilters {
   search?: string;
-  category?: ListingCategory | null;
+  category?: string | null;
   minPriceCents?: number;
   maxPriceCents?: number;
   city?: string;
@@ -78,4 +70,29 @@ export interface ConversationPreview {
   other_party_name: string;
   last_message: string | null;
   last_message_at: string | null;
+}
+
+export interface Favorite {
+  id: string;
+  user_id: string;
+  listing_id: string;
+  created_at: string;
+  listings?: Listing;
+}
+
+export interface WatchlistItem {
+  id: string;
+  user_id: string;
+  listing_id: string;
+  created_at: string;
+  notify_price_drop: boolean;
+  notify_sold: boolean;
+  listings?: Listing;
+}
+
+export interface MarketplaceCategory {
+  id: string;
+  name: string;
+  icon: string;
+  color: string;
 }
