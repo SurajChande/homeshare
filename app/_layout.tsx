@@ -55,8 +55,11 @@ function AuthGate() {
       <Stack.Screen name="listing" options={{ headerShown: true }} />
       <Stack.Screen name="booking" options={{ headerShown: true, title: 'Booking' }} />
       <Stack.Screen name="chat" options={{ headerShown: true, title: 'Chat' }} />
+      <Stack.Screen name="messages" options={{ headerShown: true, title: 'Messages' }} />
       <Stack.Screen name="admin" options={{ headerShown: false }} />
       <Stack.Screen name="marketplace" options={{ headerShown: false }} />
+      <Stack.Screen name="society" options={{ headerShown: false }} />
+      <Stack.Screen name="complaints" options={{ headerShown: false }} />
     </Stack>
   );
 }

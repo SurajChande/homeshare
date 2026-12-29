@@ -96,3 +96,72 @@ export interface MarketplaceCategory {
   icon: string;
   color: string;
 }
+
+export type MembershipRole = 'resident' | 'committee';
+export type MembershipStatus = 'pending' | 'verified' | 'rejected';
+
+export interface Society {
+  id: string;
+  name: string;
+  ward: string | null;
+  city: string;
+  created_at: string;
+}
+
+export interface Membership {
+  id: string;
+  society_id: string;
+  user_id: string;
+  flat: string;
+  role: MembershipRole;
+  status: MembershipStatus;
+  created_at: string;
+  societies?: Pick<Society, 'id' | 'name' | 'city' | 'ward'>;
+  profiles?: Pick<Profile, 'display_name'>;
+}
+
+export type ComplaintCategory =
+  | 'water'
+  | 'plumbing'
+  | 'drainage'
+  | 'electricity'
+  | 'cleanliness'
+  | 'security'
+  | 'parking'
+  | 'noise'
+  | 'other';
+
+export type ComplaintStatus =
+  | 'reported'
+  | 'assigned'
+  | 'in_progress'
+  | 'resolved'
+  | 'confirmed';
+
+export interface Complaint {
+  id: string;
+  society_id: string;
+  reporter_id: string;
+  title: string;
+  description: string;
+  category: ComplaintCategory;
+  status: ComplaintStatus;
+  assigned_to: string | null;
+  due_date: string | null;
+  cost_paise: number | null;
+  households_affected: number;
+  image_path: string | null;
+  created_at: string;
+  updated_at: string;
+  societies?: Pick<Society, 'id' | 'name'>;
+  reporter?: Pick<Profile, 'id' | 'display_name'>;
+  assignee?: Pick<Profile, 'id' | 'display_name'> | null;
+}
+
+export interface ComplaintHistory {
+  id: number;
+  complaint_id: string;
+  status: ComplaintStatus;
+  changed_by: string | null;
+  changed_at: string;
+}

@@ -18,11 +18,11 @@ export const FLOATING_TAB_BAR_HEIGHT = 72;
 type IoniconName = keyof typeof Ionicons.glyphMap;
 
 const TAB_CONFIG: Record<string, { active: IoniconName; inactive: IoniconName; label: string }> = {
-  index:         { active: 'compass',            inactive: 'compass-outline',            label: 'Browse'   },
+  index:         { active: 'storefront',          inactive: 'storefront-outline',          label: 'Marketplace' },
   'my-listings': { active: 'storefront',          inactive: 'storefront-outline',          label: 'Listings' },
   bookings:      { active: 'calendar',            inactive: 'calendar-outline',            label: 'Bookings' },
-  messages:      { active: 'chatbubble-ellipses', inactive: 'chatbubble-ellipses-outline', label: 'Messages' },
-  profile:       { active: 'person-circle',       inactive: 'person-circle-outline',       label: 'Me'       },
+  society:       { active: 'business',            inactive: 'business-outline',            label: 'Society'  },
+  profile:       { active: 'person-circle',       inactive: 'person-circle-outline',       label: 'Profile'  },
   admin:         { active: 'construct',           inactive: 'construct-outline',           label: 'Admin'    },
 };
 
@@ -100,6 +100,7 @@ export function FloatingTabBar({ state, descriptors, navigation, isAdmin }: Floa
 
   const visibleRoutes = state.routes.filter((route) => {
     if (route.name === 'admin' && !isAdmin) return false;
+    if (route.name === 'my-listings' || route.name === 'bookings') return false;
     return true;
   });
 

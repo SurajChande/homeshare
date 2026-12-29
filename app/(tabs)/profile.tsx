@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Alert,
   ScrollView,
@@ -7,6 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '@/components/Button';
@@ -16,16 +17,38 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { FLOATING_TAB_BAR_HEIGHT } from '@/components/FloatingTabBar';
 import { useAuth } from '@/context/AuthContext';
 import { updateProfile } from '@/lib/api/profiles';
+import { fetchMyMemberships } from '@/lib/api/societies';
+import type { Membership } from '@/lib/types';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/lib/useTheme';
 
 export default function ProfileScreen() {
   const { user, profile, signOut, refreshProfile } = useAuth();
   const { colors, spacing, radius, shadow } = useTheme();
+  const router = useRouter();
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '');
   const [city, setCity] = useState(profile?.city ?? '');
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [memberships, setMemberships] = useState<Membership[]>([]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) return;
+      fetchMyMemberships(user.id)
+        .then(setMemberships)
+        .catch(() => setMemberships([]));
+    }, [user])
+  );
+
+  const verifiedMembership = memberships.find((row) => row.status === 'verified');
+  const canReportComplaint = Boolean(verifiedMembership);
+  const pendingMembership = memberships.find((row) => row.status === 'pending');
+  const societySubtitle = verifiedMembership
+    ? `${verifiedMembership.societies?.name ?? 'Society'} · Flat ${verifiedMembership.flat}`
+    : pendingMembership
+      ? 'Join request pending'
+      : 'Request to join a society';
 
   const save = async () => {
     if (!user) return;
@@ -179,6 +202,64 @@ export default function ProfileScreen() {
               />
             </View>
           )}
+
+          <SectionHeader title="Messages" style={styles.sectionGap} />
+          <View
+            style={[
+              styles.accountCard,
+              {
+                backgroundColor: colors.surface,
+                borderRadius: radius.lg,
+                borderColor: colors.border,
+              },
+              shadow.sm,
+            ]}
+          >
+            <ListItem
+              title="Messages"
+              subtitle="Chats from your bookings"
+              icon="chatbubble-ellipses-outline"
+              onPress={() => router.push('/messages')}
+            />
+          </View>
+
+          <SectionHeader title="Society" style={styles.sectionGap} />
+          <View
+            style={[
+              styles.accountCard,
+              {
+                backgroundColor: colors.surface,
+                borderRadius: radius.lg,
+                borderColor: colors.border,
+              },
+              shadow.sm,
+            ]}
+          >
+            <ListItem
+              title="Join a society"
+              subtitle={societySubtitle}
+              icon="business-outline"
+              onPress={() => router.push('/society/join')}
+            />
+            {canReportComplaint ? (
+              <>
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
+                <ListItem
+                  title="Complaints"
+                  subtitle="See society issues and track their status"
+                  icon="document-text-outline"
+                  onPress={() => router.push('/complaints')}
+                />
+                <View style={[styles.divider, { backgroundColor: colors.border }]} />
+                <ListItem
+                  title="Report a complaint"
+                  subtitle="Water, plumbing, security, and other society issues"
+                  icon="alert-circle-outline"
+                  onPress={() => router.push('/complaints/new')}
+                />
+              </>
+            ) : null}
+          </View>
 
           {/* Account section */}
           <SectionHeader title="Account" style={styles.sectionGap} />

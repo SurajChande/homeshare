@@ -24,11 +24,11 @@ export default function TabLayout() {
         tabBarStyle: { display: 'none' },
       }}
     >
-      <Tabs.Screen name="index" options={{ headerShown: false }} />
-      <Tabs.Screen name="my-listings" options={{ headerShown: false }} />
-      <Tabs.Screen name="bookings" options={{ headerShown: false }} />
-      <Tabs.Screen name="messages" options={{ headerShown: false }} />
-      <Tabs.Screen name="profile" options={{ headerShown: false }} />
+      <Tabs.Screen name="index" options={{ headerShown: false, title: 'Marketplace' }} />
+      <Tabs.Screen name="my-listings" options={{ headerShown: false, href: null }} />
+      <Tabs.Screen name="bookings" options={{ headerShown: false, href: null }} />
+      <Tabs.Screen name="society" options={{ headerShown: false, title: 'Society' }} />
+      <Tabs.Screen name="profile" options={{ headerShown: false, title: 'Profile' }} />
       <Tabs.Screen
         name="admin"
         options={{
