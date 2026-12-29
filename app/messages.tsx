@@ -13,7 +13,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { EmptyState } from '@/components/EmptyState';
 import { Avatar } from '@/components/Avatar';
 import { ConversationSkeleton } from '@/components/LoadingSkeleton';
-import { FLOATING_TAB_BAR_HEIGHT } from '@/components/FloatingTabBar';
 import { useAuth } from '@/context/AuthContext';
 import { fetchConversationPreviews } from '@/lib/api/messages';
 import type { ConversationPreview } from '@/lib/types';
@@ -101,20 +100,12 @@ export default function MessagesScreen() {
   );
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['bottom']}>
       <FlatList
         data={conversations}
         keyExtractor={(item) => item.booking_id}
-        contentContainerStyle={[
-          styles.list,
-          { paddingBottom: FLOATING_TAB_BAR_HEIGHT + 32 },
-        ]}
+        contentContainerStyle={styles.list}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={
-          <View style={styles.screenHeader}>
-            <Text style={[styles.screenTitle, { color: colors.text }]}>Messages</Text>
-          </View>
-        }
         ListEmptyComponent={
           loading ? (
             <View style={styles.skeletons}>
@@ -150,16 +141,9 @@ const styles = StyleSheet.create({
   safe: { flex: 1 },
   list: {
     paddingHorizontal: 16,
+    paddingTop: 12,
+    paddingBottom: 32,
     flexGrow: 1,
-  },
-  screenHeader: {
-    paddingTop: 16,
-    paddingBottom: 24,
-  },
-  screenTitle: {
-    fontSize: 34,
-    fontWeight: '800',
-    letterSpacing: -0.5,
   },
   card: {
     flexDirection: 'row',

@@ -24,6 +24,7 @@ const NAV_ITEMS = [
   { href: '/admin/bookings', label: 'Bookings', icon: '📋' },
   { href: '/admin/categories', label: 'Categories', icon: '📂' },
   { href: '/admin/reports', label: 'Reports', icon: '📊' },
+  { href: '/admin/societies', label: 'Societies', icon: '🏘' },
 ] as const;
 
 function AdminSidebar() {

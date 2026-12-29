@@ -21,6 +21,7 @@ const QUICK_LINKS: { href: string; label: string; icon: IoniconName; tint: strin
   { href: '/admin/listings',  label: 'Manage Listings', icon: 'storefront-outline', tint: '#10B981' },
   { href: '/admin/bookings',  label: 'Manage Bookings', icon: 'calendar-outline', tint: '#8B5CF6' },
   { href: '/admin/reports',   label: 'View Reports',    icon: 'bar-chart-outline', tint: '#F59E0B' },
+  { href: '/admin/societies', label: 'Manage Societies', icon: 'business-outline', tint: '#0EA5E9' },
 ];
 
 export default function AdminDashboard() {
